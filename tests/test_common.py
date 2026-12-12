@@ -105,3 +105,51 @@ def test_reverse_events_does_not_change_its_input():
     before = copy.deepcopy(events)
     common.reverse_events(events)
     assert events == before
+
+
+def click(**changes):
+    """A valid click event, with some fields changed."""
+    event = {"time": 0, "type": "click", "x": 1, "y": 2, "button": "left"}
+    event["pressed"] = True
+    event.update(changes)
+    return event
+
+
+def test_check_events_accepts_every_event_type():
+    common.check_events([])
+    common.check_events(
+        [
+            {"time": 0, "type": "move", "x": 1, "y": 2},
+            click(time=0.1),
+            {"time": 0.2, "type": "scroll", "x": 1, "y": 2, "dx": 0, "dy": 1},
+            {"time": 0.3, "type": "key", "key": "a", "pressed": False},
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    "events, message",
+    [
+        ({"time": 0}, "expected a list of events"),
+        ([42], "event 0 has no valid time"),
+        ([{"type": "move", "x": 1, "y": 1}], "event 0 has no valid time"),
+        ([{"time": "soon", "type": "move"}], "event 0 has no valid time"),
+        ([{"time": 0, "type": "jump"}], "event 0 has an unknown type"),
+        ([{"time": 0, "type": "move", "x": 1}], "event 0 is missing y"),
+        (
+            [
+                {"time": 0, "type": "move", "x": 1, "y": 1},
+                {"time": 1, "type": "key"},
+            ],
+            "event 1 is missing key, pressed",
+        ),
+        ([click(button="nope")], "event 0 has an unknown button"),
+        (
+            [{"time": 0, "type": "key", "key": 5, "pressed": True}],
+            "event 0 has an invalid key",
+        ),
+    ],
+)
+def test_check_events_rejects_bad_recordings(events, message):
+    with pytest.raises(ValueError, match=message):
+        common.check_events(events)

@@ -3,7 +3,14 @@ import tkinter as tk
 
 from pynput import keyboard, mouse
 
-from common import MAX_REPEAT, MIN_REPEAT, RECORDING_FILE, REVERSE, load_events
+from common import (
+    MAX_REPEAT,
+    MIN_REPEAT,
+    RECORDING_FILE,
+    REVERSE,
+    check_events,
+    load_events,
+)
 from player import Player
 from recorder import Recorder
 
@@ -139,7 +146,11 @@ class App:
             self.set_status("Player is running")
             return
         if self.recorder.recording:
-            count = self.recorder.stop()
+            try:
+                count = self.recorder.stop()
+            except OSError as e:
+                self.set_status(f"Could not save {RECORDING_FILE}: {e.strerror or e}")
+                return
             self.set_status(f"Saved {count} events to {RECORDING_FILE}")
         else:
             self.recorder.start()
@@ -162,11 +173,18 @@ class App:
 
         try:
             events = load_events()
+            check_events(events)
         except FileNotFoundError:
             self.set_status(f"{RECORDING_FILE} not found - record something first")
             return
-        except json.JSONDecodeError:
+        except OSError as e:
+            self.set_status(f"Could not read {RECORDING_FILE}: {e.strerror or e}")
+            return
+        except json.JSONDecodeError:  # must come before ValueError (its base class)
             self.set_status(f"{RECORDING_FILE} is not valid JSON")
+            return
+        except ValueError as e:
+            self.set_status(f"Invalid recording: {e}")
             return
         if not events:
             self.set_status("Recording is empty")
@@ -190,7 +208,10 @@ class App:
         self.closing = True
         self.player.stop()
         if self.recorder.recording:
-            self.recorder.stop()
+            try:
+                self.recorder.stop()
+            except OSError:
+                pass  # nowhere left to show it; close anyway
         self.mouse_listener.stop()
         self.kb_listener.stop()
         self.root.destroy()

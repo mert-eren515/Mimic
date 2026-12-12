@@ -203,3 +203,48 @@ def test_quit_saves_a_running_recording(app):
     app.recorder.on_press(keyboard.KeyCode.from_char("a"))
     app.quit()
     assert len(common.load_events()) == 1
+
+
+def failing_save(events):
+    raise PermissionError(13, "Permission denied")
+
+
+def test_save_error_is_shown(app, monkeypatch):
+    monkeypatch.setattr("recorder.save_events", failing_save)
+    app.toggle_recording()
+    app.toggle_recording()
+    assert app.status_var.get() == "Could not save recording.json: Permission denied"
+    assert not app.recorder.recording
+
+
+def test_quit_closes_even_if_saving_fails(app, monkeypatch):
+    monkeypatch.setattr("recorder.save_events", failing_save)
+    app.toggle_recording()
+    app.quit()
+    app.kb_listener.stop.assert_called_once()
+
+
+def test_play_with_unreadable_file(app, monkeypatch):
+    def failing_load():
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(main, "load_events", failing_load)
+    app.toggle_player()
+    assert app.status_var.get() == "Could not read recording.json: Permission denied"
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        ('{"a": 1}', "Invalid recording: expected a list of events"),
+        (
+            '[{"time": 0, "type": "jump"}]',
+            "Invalid recording: event 0 has an unknown type",
+        ),
+    ],
+)
+def test_play_with_invalid_recording(app, text, message):
+    write_recording(text)
+    app.toggle_player()
+    assert app.status_var.get() == message
+    assert not app.player.playing
