@@ -4,6 +4,15 @@ import time
 from common import MOVE_INTERVAL, key_name, save_events
 
 
+def without_last_click(events):
+    """Events up to (not including) the last left-button press."""
+    for i in range(len(events) - 1, -1, -1):
+        e = events[i]
+        if e["type"] == "click" and e["button"] == "left" and e["pressed"]:
+            return events[:i]
+    return events
+
+
 class Recorder:
     """Collects input events. The on_* callbacks run on pynput's listener
     threads while start/stop run on the UI thread, hence the lock."""
@@ -22,9 +31,15 @@ class Recorder:
             self.last_move = 0.0
             self.recording = True
 
-    def stop(self):
+    def stop(self, drop_last_click=False):
+        """Stop and save; returns the number of saved events.
+
+        drop_last_click removes the final left click, i.e. the click on the
+        app's own Stop button, so playback won't press that button again."""
         with self._lock:
             self.recording = False
+            if drop_last_click:
+                self.events = without_last_click(self.events)
             events = list(self.events)
         save_events(events)
         return len(events)

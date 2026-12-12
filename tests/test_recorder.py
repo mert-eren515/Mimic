@@ -125,3 +125,40 @@ def test_nothing_slips_in_while_stopping():
         t.join(5)
     assert count > 0
     assert len(common.load_events()) == count == len(r.events)
+
+
+def press(x, button="left"):
+    return {
+        "time": 0,
+        "type": "click",
+        "x": x,
+        "y": 0,
+        "button": button,
+        "pressed": True,
+    }
+
+
+def release(x, button="left"):
+    return press(x, button) | {"pressed": False}
+
+
+def test_without_last_click_drops_the_final_left_click():
+    first, stop = press(1), press(2)
+    events = [first, release(1), {"time": 0, "type": "move", "x": 2, "y": 0}]
+    events += [stop, release(2)]
+    assert recorder_module.without_last_click(events) == events[:3]
+
+
+def test_without_last_click_ignores_other_buttons():
+    events = [press(1, "right"), release(1, "right")]
+    assert recorder_module.without_last_click(events) == events
+
+
+def test_stop_can_drop_the_last_click(clock):
+    r = Recorder()
+    r.start()
+    r.on_press(keyboard.KeyCode.from_char("a"))
+    r.on_click(5, 5, mouse.Button.left, True)
+    r.on_click(5, 5, mouse.Button.left, False)
+    assert r.stop(drop_last_click=True) == 1
+    assert [e["type"] for e in common.load_events()] == ["key"]

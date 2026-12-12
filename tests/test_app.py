@@ -1,5 +1,7 @@
+from types import SimpleNamespace
+
 import pytest
-from pynput import keyboard
+from pynput import keyboard, mouse
 
 import common
 import main
@@ -248,3 +250,42 @@ def test_play_with_invalid_recording(app, text, message):
     app.toggle_player()
     assert app.status_var.get() == message
     assert not app.player.playing
+
+
+def record_two_clicks(app):
+    """A click on something else, then (presumably) the click on Stop."""
+    app.toggle_recording()
+    app.recorder.on_click(5, 5, mouse.Button.left, True)
+    app.recorder.on_click(5, 5, mouse.Button.left, False)
+    app.recorder.on_click(300, 300, mouse.Button.left, True)
+    app.recorder.on_click(300, 300, mouse.Button.left, False)
+
+
+def release_event(x, y):
+    button = SimpleNamespace(winfo_width=lambda: 100, winfo_height=lambda: 50)
+    return SimpleNamespace(widget=button, x=x, y=y)
+
+
+def test_mouse_click_on_stop_is_not_recorded(app):
+    record_two_clicks(app)
+    app._on_record_button_release(release_event(10, 10))
+    app._record_button_command()
+    assert [e["x"] for e in common.load_events()] == [5, 5]
+    assert app.status_var.get() == "Saved 2 events to recording.json"
+
+
+def test_stop_by_keyboard_keeps_the_last_click(app):
+    record_two_clicks(app)
+    app._record_button_command()  # Tab + Space: no mouse release first
+    assert len(common.load_events()) == 4
+
+
+def test_release_outside_the_button_is_not_a_click(app):
+    app._on_record_button_release(release_event(150, 10))
+    assert app._record_button_clicked is False
+
+
+def test_stop_with_f6_keeps_every_click(app):
+    record_two_clicks(app)
+    app.toggle_recording()
+    assert len(common.load_events()) == 4

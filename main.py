@@ -81,13 +81,16 @@ class App:
         buttons = tk.Frame(root)
         buttons.grid(row=2, column=0, columnspan=2, pady=(24, 18))
 
-        tk.Button(
+        self._record_button_clicked = False
+        record_button = tk.Button(
             buttons,
             text="Start/Stop\nRecording (F6)",
             width=20,
             height=3,
-            command=self.toggle_recording,
-        ).grid(row=0, column=0, padx=18)
+            command=self._record_button_command,
+        )
+        record_button.grid(row=0, column=0, padx=18)
+        record_button.bind("<ButtonRelease-1>", self._on_record_button_release)
 
         tk.Button(
             buttons,
@@ -140,14 +143,29 @@ class App:
             return
         self.recorder.on_release(key)
 
+    # -- record button ----------------------------------------------------
+    def _on_record_button_release(self, event):
+        # Runs just before Tk calls the button's command, which it does only
+        # if the pointer is still on the button. The recorder has seen this
+        # click too (pynput gets it before Tk does).
+        w = event.widget
+        inside = 0 <= event.x < w.winfo_width() and 0 <= event.y < w.winfo_height()
+        self._record_button_clicked = inside
+
+    def _record_button_command(self):
+        # a mouse click on Stop must not end up in the recording; the button
+        # can also be pressed with the keyboard (Tab + Space), then keep all
+        clicked, self._record_button_clicked = self._record_button_clicked, False
+        self.toggle_recording(drop_last_click=clicked)
+
     # -- actions ----------------------------------------------------------
-    def toggle_recording(self):
+    def toggle_recording(self, drop_last_click=False):
         if self.player.playing:
             self.set_status("Player is running")
             return
         if self.recorder.recording:
             try:
-                count = self.recorder.stop()
+                count = self.recorder.stop(drop_last_click)
             except OSError as e:
                 self.set_status(f"Could not save {RECORDING_FILE}: {e.strerror or e}")
                 return
