@@ -42,7 +42,14 @@ def test_records_events_relative_to_start(clock):
     r.on_press(keyboard.KeyCode.from_char("x"))
     r.on_release(keyboard.Key.enter)
     assert r.events == [
-        {"time": 0.5, "type": "click", "x": 10, "y": 20, "button": "left", "pressed": True},
+        {
+            "time": 0.5,
+            "type": "click",
+            "x": 10,
+            "y": 20,
+            "button": "left",
+            "pressed": True,
+        },
         {"time": 0.75, "type": "scroll", "x": 10, "y": 20, "dx": 0, "dy": -1},
         {"time": 1.0, "type": "key", "key": "x", "pressed": True},
         {"time": 1.0, "type": "key", "key": "enter", "pressed": False},

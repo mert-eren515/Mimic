@@ -29,7 +29,7 @@ class Player:
         self.stop_event.set()
 
     def _run(self, events, repeat):
-        if repeat == MIN_REPEAT:          # -1 -> play backwards, once
+        if repeat == MIN_REPEAT:  # -1 -> play backwards, once
             events = reverse_events(events)
             passes = 1
         else:

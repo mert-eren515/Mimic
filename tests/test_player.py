@@ -16,7 +16,14 @@ def test_dispatches_every_event_type(player):
     events = [
         move(0, 1, 2),
         {"time": 0, "type": "click", "x": 3, "y": 4, "button": "left", "pressed": True},
-        {"time": 0, "type": "click", "x": 3, "y": 4, "button": "left", "pressed": False},
+        {
+            "time": 0,
+            "type": "click",
+            "x": 3,
+            "y": 4,
+            "button": "left",
+            "pressed": False,
+        },
         {"time": 0, "type": "scroll", "x": 5, "y": 6, "dx": 0, "dy": -2},
         {"time": 0, "type": "key", "key": "a", "pressed": True},
         {"time": 0, "type": "key", "key": "a", "pressed": False},

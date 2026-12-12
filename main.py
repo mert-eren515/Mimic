@@ -46,8 +46,12 @@ class App:
         vcmd = (root.register(self._validate_repeat), "%P")
         self.repeat_var = tk.StringVar(value="1")
         tk.Entry(
-            repeat_box, textvariable=self.repeat_var, width=6,
-            justify="right", validate="key", validatecommand=vcmd,
+            repeat_box,
+            textvariable=self.repeat_var,
+            width=6,
+            justify="right",
+            validate="key",
+            validatecommand=vcmd,
         ).grid(row=0, column=1)
 
         self.status_var = tk.StringVar(value="Ready")
@@ -59,12 +63,18 @@ class App:
         buttons.grid(row=2, column=0, columnspan=2, pady=(24, 18))
 
         tk.Button(
-            buttons, text="Start/Stop\nRecording (F6)", width=20, height=3,
+            buttons,
+            text="Start/Stop\nRecording (F6)",
+            width=20,
+            height=3,
             command=self.toggle_recording,
         ).grid(row=0, column=0, padx=18)
 
         tk.Button(
-            buttons, text="Start/Stop Player\n(F7)", width=20, height=3,
+            buttons,
+            text="Start/Stop Player\n(F7)",
+            width=20,
+            height=3,
             command=self.toggle_player,
         ).grid(row=0, column=1, padx=18)
 

@@ -74,10 +74,24 @@ def test_reverse_events_mirrors_timeline_and_flips_presses():
     events = [
         {"time": 0.0, "type": "key", "key": "a", "pressed": True},
         {"time": 0.25, "type": "move", "x": 5, "y": 6},
-        {"time": 1.0, "type": "click", "x": 5, "y": 6, "button": "left", "pressed": False},
+        {
+            "time": 1.0,
+            "type": "click",
+            "x": 5,
+            "y": 6,
+            "button": "left",
+            "pressed": False,
+        },
     ]
     assert common.reverse_events(events) == [
-        {"time": 0.0, "type": "click", "x": 5, "y": 6, "button": "left", "pressed": True},
+        {
+            "time": 0.0,
+            "type": "click",
+            "x": 5,
+            "y": 6,
+            "button": "left",
+            "pressed": True,
+        },
         {"time": 0.75, "type": "move", "x": 5, "y": 6},
         {"time": 1.0, "type": "key", "key": "a", "pressed": False},
     ]

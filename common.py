@@ -3,9 +3,9 @@ import json
 from pynput import keyboard
 
 RECORDING_FILE = "recording.json"
-MIN_REPEAT = -1               # -1 = play in reverse
+MIN_REPEAT = -1  # -1 = play in reverse
 MAX_REPEAT = 999
-MOVE_INTERVAL = 0.01          # save mouse move events every 10ms, otherwise the file gets huge
+MOVE_INTERVAL = 0.01  # save mouse move events every 10ms, otherwise the file gets huge
 
 
 def key_name(key):
