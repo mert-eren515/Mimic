@@ -130,3 +130,39 @@ def test_plays_keys_without_a_character(player):
     wait_finished(player)
     assert player.errors == [None]
     assert player.log[0] == ("key.press", keyboard.KeyCode.from_vk(96))
+
+
+def test_stopping_releases_held_keys_and_buttons(player):
+    events = [
+        {"time": 0, "type": "key", "key": "shift", "pressed": True},
+        {"time": 0, "type": "click", "x": 1, "y": 1, "button": "left", "pressed": True},
+        {"time": 2.0, "type": "key", "key": "shift", "pressed": False},
+    ]
+    player.start(events, 1)
+    time.sleep(0.05)
+    player.stop()
+    wait_finished(player)
+    assert player.log[-2:] == [
+        ("mouse.release", mouse.Button.left),
+        ("key.release", keyboard.Key.shift),
+    ]
+
+
+def test_key_still_down_at_the_end_is_released(player):
+    player.start([{"time": 0, "type": "key", "key": "a", "pressed": True}], 2)
+    wait_finished(player)
+    assert player.log == [
+        ("key.press", "a"),
+        ("key.press", "a"),
+        ("key.release", "a"),
+    ]
+
+
+def test_released_keys_are_not_released_again(player):
+    events = [
+        {"time": 0, "type": "key", "key": "a", "pressed": True},
+        {"time": 0, "type": "key", "key": "a", "pressed": False},
+    ]
+    player.start(events, 1)
+    wait_finished(player)
+    assert player.log == [("key.press", "a"), ("key.release", "a")]

@@ -18,6 +18,9 @@ class Player:
         self.thread = None
         self.mouse = mouse.Controller()
         self.keyboard = keyboard.Controller()
+        # what playback pressed and has not released yet
+        self._held_keys = set()
+        self._held_buttons = set()
 
     @property
     def playing(self):
@@ -35,12 +38,26 @@ class Player:
 
     def _run(self, events, repeat):
         """Thread body. on_finish always gets called: with None, or the error."""
+        error = None
         try:
             self._play(events, repeat)
         except Exception as e:
-            self.on_finish(e)
-        else:
-            self.on_finish(None)
+            error = e
+        try:
+            self._release_held()
+        except Exception as e:
+            error = error or e
+        self.on_finish(error)
+
+    def _release_held(self):
+        """Let go of whatever is still down: playback was stopped halfway,
+        or the recording itself ended while a key was pressed."""
+        for button in self._held_buttons:
+            self.mouse.release(button)
+        for key in self._held_keys:
+            self.keyboard.release(key)
+        self._held_buttons.clear()
+        self._held_keys.clear()
 
     def _play(self, events, repeat):
         if repeat == REVERSE:  # play backwards, once
@@ -77,8 +94,10 @@ class Player:
             button = mouse.Button[e["button"]]
             if e["pressed"]:
                 self.mouse.press(button)
+                self._held_buttons.add(button)
             else:
                 self.mouse.release(button)
+                self._held_buttons.discard(button)
         elif kind == "scroll":
             self.mouse.position = (e["x"], e["y"])
             self.mouse.scroll(e["dx"], e["dy"])
@@ -86,5 +105,7 @@ class Player:
             key = key_object(e["key"])
             if e["pressed"]:
                 self.keyboard.press(key)
+                self._held_keys.add(key)
             else:
                 self.keyboard.release(key)
+                self._held_keys.discard(key)
