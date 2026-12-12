@@ -108,6 +108,23 @@ def test_stop_ends_playback_early(player):
     assert len(player.log) < 3
 
 
+def test_stop_is_quick_and_skips_the_rest(player):
+    player.start([move(0, 1, 1), move(2.0, 2, 2)], 1)
+    time.sleep(0.05)
+    stopped_at = time.perf_counter()
+    player.stop()
+    wait_finished(player)
+    assert time.perf_counter() - stopped_at < 0.5
+    assert player.log == [("mouse.move", (1, 1))]
+
+
+def test_stop_before_the_first_event(player):
+    player.start([move(0.5, 1, 1)], 1)
+    player.stop()
+    wait_finished(player)
+    assert player.log == []
+
+
 def test_plays_keys_without_a_character(player):
     player.start([{"time": 0, "type": "key", "key": "<96>", "pressed": True}], 1)
     wait_finished(player)

@@ -5,6 +5,11 @@ from pynput import keyboard, mouse
 
 from common import REVERSE, key_object, reverse_events
 
+# Long waits are slept in slices this long so Stop takes effect quickly.
+# (time.sleep, not Event.wait: on Windows Event.wait rounds up to ~15 ms,
+# which would make mouse movement jerky.)
+STOP_CHECK_INTERVAL = 0.05
+
 
 class Player:
     def __init__(self, on_finish):
@@ -49,13 +54,19 @@ class Player:
                 break
             start = time.perf_counter()
             for e in events:
-                if self.stop_event.is_set():
-                    break
                 # time each event from the start of the pass so delays don't add up
-                delay = start + e["time"] - time.perf_counter()
-                if delay > 0:
-                    time.sleep(delay)
+                if not self._wait_until(start + e["time"]):
+                    break
                 self._dispatch(e)
+
+    def _wait_until(self, deadline):
+        """Sleep until deadline (perf_counter time). False if stopped meanwhile."""
+        while not self.stop_event.is_set():
+            remaining = deadline - time.perf_counter()
+            if remaining <= 0:
+                return True
+            time.sleep(min(remaining, STOP_CHECK_INTERVAL))
+        return False
 
     def _dispatch(self, e):
         kind = e["type"]
