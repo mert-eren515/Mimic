@@ -4,6 +4,7 @@ Nothing here ever sends real input: the player's mouse and keyboard
 controllers are swapped for stubs that only write to a log.
 """
 
+import gc
 import threading
 import time
 import tkinter as tk
@@ -56,6 +57,14 @@ def attach_stubs(player):
     player.mouse = StubMouse(log)
     player.keyboard = StubKeyboard(log)
     return log
+
+
+@pytest.fixture(autouse=True)
+def collect_old_tk_objects():
+    """Free Tk variables left over from earlier tests here, on the main
+    thread. If a player thread's garbage collection frees them instead,
+    each one blocks that thread for ~1 s and timing-based tests fail."""
+    gc.collect()
 
 
 @pytest.fixture(autouse=True)
