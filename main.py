@@ -105,7 +105,7 @@ class App:
         self.kb_listener.start()
 
     def _on_press(self, key):
-        # kontrol tuslari kayda girmez
+        # hotkeys control the app and are never recorded
         if key == keyboard.Key.f6:
             self.root.after(0, self.toggle_recording)
         elif key == keyboard.Key.f7:
@@ -166,7 +166,7 @@ class App:
         self.set_status("Playing - reverse" if repeat == MIN_REPEAT else "Playing...")
 
     def _player_finished(self):
-        # player thread'inden gelir, ui'ye ana thread'den dokun
+        # called from the player thread: update the UI on the main thread
         self.root.after(0, lambda: self.set_status("Ready"))
 
     # -- quit -------------------------------------------------------------

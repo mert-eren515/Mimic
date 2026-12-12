@@ -42,7 +42,7 @@ class Player:
             for e in events:
                 if self.stop_event.is_set():
                     break
-                # her olayi BASLANGICA gore hesapla, gecikme birikmesin
+                # time each event from the start of the pass so delays don't add up
                 delay = start + e["time"] - time.perf_counter()
                 if delay > 0:
                     time.sleep(delay)
