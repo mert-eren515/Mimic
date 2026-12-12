@@ -1,3 +1,6 @@
+import threading
+import time
+
 import pytest
 from pynput import keyboard, mouse
 
@@ -98,3 +101,27 @@ def test_start_clears_previous_events(clock):
     r.stop()
     r.start()
     assert r.events == []
+
+
+def test_nothing_slips_in_while_stopping():
+    """Events arrive on another thread; what is saved must match what is kept."""
+    r = Recorder()
+    r.start()
+    done = threading.Event()
+
+    def spam():
+        a = keyboard.KeyCode.from_char("a")
+        while not done.is_set():
+            r.on_press(a)
+
+    t = threading.Thread(target=spam)
+    t.start()
+    try:
+        time.sleep(0.05)
+        count = r.stop()
+        time.sleep(0.05)
+    finally:
+        done.set()
+        t.join(5)
+    assert count > 0
+    assert len(common.load_events()) == count == len(r.events)
