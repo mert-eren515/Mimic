@@ -11,7 +11,7 @@ def write_recording(text):
 
 
 def test_window_title(app):
-    assert app.root.title() == "Macro"
+    assert app.root.title() == "Mimic"
 
 
 def test_info_text():

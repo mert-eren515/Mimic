@@ -38,7 +38,7 @@ class App:
     def __init__(self, root):
         self.root = root
         self.closing = False
-        root.title("Macro")
+        root.title("Mimic")
         root.resizable(False, False)
 
         self.recorder = Recorder()
