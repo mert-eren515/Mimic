@@ -29,6 +29,15 @@ class Player:
         self.stop_event.set()
 
     def _run(self, events, repeat):
+        """Thread body. on_finish always gets called: with None, or the error."""
+        try:
+            self._play(events, repeat)
+        except Exception as e:
+            self.on_finish(e)
+        else:
+            self.on_finish(None)
+
+    def _play(self, events, repeat):
         if repeat == REVERSE:  # play backwards, once
             events = reverse_events(events)
             passes = 1
@@ -47,8 +56,6 @@ class Player:
                 if delay > 0:
                     time.sleep(delay)
                 self._dispatch(e)
-
-        self.on_finish()
 
     def _dispatch(self, e):
         kind = e["type"]

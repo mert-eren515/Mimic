@@ -109,6 +109,31 @@ def test_play_then_back_to_ready(app, run_until):
     assert app.log == [("mouse.move", (1, 1))]
 
 
+def test_playback_error_is_shown(app, run_until, monkeypatch):
+    def broken_dispatch(event):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(app.player, "_dispatch", broken_dispatch)
+    common.save_events([{"time": 0, "type": "move", "x": 1, "y": 1}])
+    app.toggle_player()
+    run_until(app.root, lambda: app.status_var.get() == "Playback failed: boom")
+    assert not app.player.playing
+
+
+def test_closing_while_playing_is_clean(app):
+    # an exception in the player thread would fail this test (see pyproject)
+    common.save_events(
+        [
+            {"time": 0, "type": "move", "x": 1, "y": 1},
+            {"time": 0.2, "type": "move", "x": 2, "y": 2},
+        ]
+    )
+    app.toggle_player()
+    app.quit()
+    app.player.thread.join(5)
+    assert not app.player.playing
+
+
 def test_play_in_reverse_status(app, run_until):
     common.save_events([{"time": 0, "type": "move", "x": 1, "y": 1}])
     app.repeat_var.set("-1")

@@ -68,9 +68,16 @@ def isolated_cwd(tmp_path, monkeypatch):
 @pytest.fixture
 def player():
     finished = threading.Event()
-    p = Player(finished.set)
+    errors = []
+
+    def on_finish(error):
+        errors.append(error)
+        finished.set()
+
+    p = Player(on_finish)
     p.log = attach_stubs(p)
     p.finished = finished
+    p.errors = errors  # what on_finish received
     yield p
     p.stop()
     if p.thread is not None:

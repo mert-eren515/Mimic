@@ -84,6 +84,22 @@ def test_playing_is_true_only_while_running(player):
     assert not player.playing
 
 
+def test_on_finish_gets_none_after_normal_playback(player):
+    player.start([move(0)], 1)
+    wait_finished(player)
+    assert player.errors == [None]
+
+
+def test_error_during_playback_is_reported(player):
+    bad_click = {"time": 0, "type": "click", "x": 0, "y": 0, "button": "nope"}
+    bad_click["pressed"] = True
+    player.start([bad_click], 1)
+    wait_finished(player)
+    assert len(player.errors) == 1
+    assert isinstance(player.errors[0], KeyError)
+    assert not player.playing
+
+
 def test_stop_ends_playback_early(player):
     player.start([move(0, 1, 1), move(0.3, 2, 2), move(0.6, 3, 3)], 1)
     time.sleep(0.05)

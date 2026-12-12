@@ -30,6 +30,7 @@ def parse_repeat(text):
 class App:
     def __init__(self, root):
         self.root = root
+        self.closing = False
         root.title("Macro")
         root.resizable(False, False)
 
@@ -174,12 +175,19 @@ class App:
         self.player.start(events, repeat)
         self.set_status("Playing - reverse" if repeat == REVERSE else "Playing...")
 
-    def _player_finished(self):
+    def _player_finished(self, error):
         # called from the player thread: update the UI on the main thread
-        self.root.after(0, lambda: self.set_status("Ready"))
+        if self.closing:
+            return
+        text = "Ready" if error is None else f"Playback failed: {error}"
+        try:
+            self.root.after(0, lambda: self.set_status(text))
+        except (RuntimeError, tk.TclError):
+            pass  # the window was closed in the meantime
 
     # -- quit -------------------------------------------------------------
     def quit(self):
+        self.closing = True
         self.player.stop()
         if self.recorder.recording:
             self.recorder.stop()
