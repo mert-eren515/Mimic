@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# fd-level capture makes Tk randomly fail to start on Windows
+# ("Can't find a usable init.tcl"); sys-level capture does not
+addopts = "--capture=sys"
+# a crash inside the player thread must fail the test, not just print
+filterwarnings = ["error::pytest.PytestUnhandledThreadExceptionWarning"]
