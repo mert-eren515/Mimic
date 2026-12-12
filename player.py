@@ -3,7 +3,7 @@ import time
 
 from pynput import keyboard, mouse
 
-from common import MIN_REPEAT, key_object, reverse_events
+from common import REVERSE, key_object, reverse_events
 
 
 class Player:
@@ -29,7 +29,7 @@ class Player:
         self.stop_event.set()
 
     def _run(self, events, repeat):
-        if repeat == MIN_REPEAT:  # -1 -> play backwards, once
+        if repeat == REVERSE:  # play backwards, once
             events = reverse_events(events)
             passes = 1
         else:

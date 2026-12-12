@@ -29,6 +29,25 @@ def test_initial_state(app):
     assert app.repeat_var.get() == "1"
 
 
+@pytest.mark.parametrize("text, expected", [("-1", -1), ("1", 1), ("999", 999)])
+def test_parse_repeat_returns_number(text, expected):
+    assert main.parse_repeat(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text, message",
+    [
+        ("", "Repeat must be a whole number"),
+        ("abc", "Repeat must be a whole number"),
+        ("1000", "Repeat must be between -1 and 999"),
+        ("-2", "Repeat must be between -1 and 999"),
+    ],
+)
+def test_parse_repeat_rejects_with_message(text, message):
+    with pytest.raises(ValueError, match=message):
+        main.parse_repeat(text)
+
+
 @pytest.mark.parametrize("value", ["", "-", "-1", "0", "1", "999"])
 def test_repeat_box_accepts(value):
     assert main.App._validate_repeat(value) is True

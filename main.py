@@ -3,7 +3,7 @@ import tkinter as tk
 
 from pynput import keyboard, mouse
 
-from common import MAX_REPEAT, MIN_REPEAT, RECORDING_FILE, load_events
+from common import MAX_REPEAT, MIN_REPEAT, RECORDING_FILE, REVERSE, load_events
 from player import Player
 from recorder import Recorder
 
@@ -11,9 +11,20 @@ INFO = (
     "Press ESC to quit\n"
     "Please don't use your mouse when Player is playing\n"
     "\n"
-    "Maximum repeat is 999 and if you want it to\n"
-    "play it in reverse write -1 in Repeat"
+    f"Maximum repeat is {MAX_REPEAT} and if you want it to\n"
+    f"play it in reverse write {REVERSE} in Repeat"
 )
+
+
+def parse_repeat(text):
+    """Repeat box text -> int. Raises ValueError with a message for the user."""
+    try:
+        repeat = int(text)
+    except ValueError:
+        raise ValueError("Repeat must be a whole number") from None
+    if not MIN_REPEAT <= repeat <= MAX_REPEAT:
+        raise ValueError(f"Repeat must be between {MIN_REPEAT} and {MAX_REPEAT}")
+    return repeat
 
 
 class App:
@@ -80,13 +91,14 @@ class App:
 
     @staticmethod
     def _validate_repeat(value):
+        """Called on every keystroke; allows the half-typed states too."""
         if value in ("", "-"):
             return True
         try:
-            n = int(value)
+            parse_repeat(value)
         except ValueError:
             return False
-        return MIN_REPEAT <= n <= MAX_REPEAT
+        return True
 
     def set_status(self, text):
         self.status_var.set(text)
@@ -142,12 +154,9 @@ class App:
             return
 
         try:
-            repeat = int(self.repeat_var.get())
-        except ValueError:
-            self.set_status("Repeat must be a whole number")
-            return
-        if not MIN_REPEAT <= repeat <= MAX_REPEAT:
-            self.set_status(f"Repeat must be between {MIN_REPEAT} and {MAX_REPEAT}")
+            repeat = parse_repeat(self.repeat_var.get())
+        except ValueError as e:
+            self.set_status(str(e))
             return
 
         try:
@@ -163,7 +172,7 @@ class App:
             return
 
         self.player.start(events, repeat)
-        self.set_status("Playing - reverse" if repeat == MIN_REPEAT else "Playing...")
+        self.set_status("Playing - reverse" if repeat == REVERSE else "Playing...")
 
     def _player_finished(self):
         # called from the player thread: update the UI on the main thread
