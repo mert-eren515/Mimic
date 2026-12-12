@@ -106,3 +106,10 @@ def test_stop_ends_playback_early(player):
     player.stop()
     wait_finished(player)
     assert len(player.log) < 3
+
+
+def test_plays_keys_without_a_character(player):
+    player.start([{"time": 0, "type": "key", "key": "<96>", "pressed": True}], 1)
+    wait_finished(player)
+    assert player.errors == [None]
+    assert player.log[0] == ("key.press", keyboard.KeyCode.from_vk(96))

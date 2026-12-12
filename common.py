@@ -28,6 +28,9 @@ def key_object(name):
     """plain string -> pynput key object"""
     if len(name) == 1:
         return name
+    if name.startswith("<") and name.endswith(">") and name[1:-1].isdigit():
+        # keys without a character (e.g. numpad) are saved as "<virtual key code>"
+        return keyboard.KeyCode.from_vk(int(name[1:-1]))
     return getattr(keyboard.Key, name, name)
 
 

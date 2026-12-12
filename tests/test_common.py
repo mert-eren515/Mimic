@@ -153,3 +153,17 @@ def test_check_events_accepts_every_event_type():
 def test_check_events_rejects_bad_recordings(events, message):
     with pytest.raises(ValueError, match=message):
         common.check_events(events)
+
+
+def test_key_object_turns_virtual_key_codes_into_keycodes():
+    assert common.key_object("<96>") == keyboard.KeyCode.from_vk(96)
+
+
+def test_keys_without_a_character_round_trip():
+    key = keyboard.KeyCode.from_vk(96)
+    assert common.key_object(common.key_name(key)) == key
+
+
+@pytest.mark.parametrize("name", ["<>", "<abc>", "<-1>"])
+def test_key_object_leaves_other_bracketed_names_alone(name):
+    assert common.key_object(name) == name
