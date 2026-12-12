@@ -43,6 +43,7 @@ def test_parse_repeat_returns_number(text, expected):
         ("abc", "Repeat must be a whole number"),
         ("1000", "Repeat must be between -1 and 999"),
         ("-2", "Repeat must be between -1 and 999"),
+        ("0", "Repeat must be 1-999, or -1 for reverse"),
     ],
 )
 def test_parse_repeat_rejects_with_message(text, message):
@@ -289,3 +290,11 @@ def test_stop_with_f6_keeps_every_click(app):
     record_two_clicks(app)
     app.toggle_recording()
     assert len(common.load_events()) == 4
+
+
+def test_play_refuses_zero_repeats(app):
+    write_recording('[{"time": 0, "type": "move", "x": 1, "y": 1}]')
+    app.repeat_var.set("0")
+    app.toggle_player()
+    assert app.status_var.get() == "Repeat must be 1-999, or -1 for reverse"
+    assert not app.player.playing

@@ -31,6 +31,8 @@ def parse_repeat(text):
         raise ValueError("Repeat must be a whole number") from None
     if not MIN_REPEAT <= repeat <= MAX_REPEAT:
         raise ValueError(f"Repeat must be between {MIN_REPEAT} and {MAX_REPEAT}")
+    if repeat == 0:
+        raise ValueError(f"Repeat must be 1-{MAX_REPEAT}, or {REVERSE} for reverse")
     return repeat
 
 
@@ -102,14 +104,14 @@ class App:
 
     @staticmethod
     def _validate_repeat(value):
-        """Called on every keystroke; allows the half-typed states too."""
+        """Called on every keystroke. Lets through half-typed values ("", "-",
+        or "0" while editing "10"); parse_repeat has the final say on Play."""
         if value in ("", "-"):
             return True
         try:
-            parse_repeat(value)
+            return MIN_REPEAT <= int(value) <= MAX_REPEAT
         except ValueError:
             return False
-        return True
 
     def set_status(self, text):
         self.status_var.set(text)
